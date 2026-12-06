@@ -23,7 +23,8 @@ The new website replaces the old monolithic console with focused pages. After si
 | Wallet | `/wallet` | Balance, top-ups, subscriptions, redemption, and billing |
 | Profile | `/profile` | Profile, password, sessions, passkeys, and two-factor authentication |
 | Playground | `/playground` | Test models and request parameters in the browser |
-| Task Plugins (super administrator) | `/task-plugins` | Manage built-in and custom asynchronous task platforms |
+| Plugins (super administrator) | `/task-plugins` | Manage task, provider, and request plugins and marketplace updates |
+| Request processing (super administrator) | `/request-processing` | Configure plugin instances, scope, and dry runs |
 
 ::: info
 Administrators can hide modules based on account permissions or system configuration. A missing menu item does not necessarily indicate an error.
@@ -71,7 +72,7 @@ Playground briefly fades in newly streamed prose; inline code, code blocks, and 
 
 Task Logs now present unified task details, billing usage facts, and available artifacts for plugin-backed jobs. Video, image, and other artifacts open through access URLs bound to the exact task and artifact key. Standard users do not receive channel keys, upstream task IDs, or other private fields, while diagnostic details are separated by administrator and super-administrator role.
 
-The **Notifications** profile tab independently controls low-balance reminders, channel notifications, and upstream-model update notices. Low-balance reminders default on and use the user's threshold or the site default; another reminder is armed only after a top-up raises the balance above the threshold. Channel and upstream-model notices go only to administrators who enable them, except that the root user receives channel notices until explicitly disabling them. Verification codes, password resets, email binding, and account-security mail depend on SMTP alone and ignore these notification switches.
+The **Notifications** profile tab independently controls low-balance reminders, channel notifications, and upstream-model update notices. Low-balance reminders default on and use the user's threshold or the site default; another reminder is armed only after a top-up raises the balance above the threshold. Channel and upstream-model notices go only to administrators who enable them, except that the root user receives channel notices until explicitly disabling them. Verification codes, password resets, email binding, and account-security mail depend on the configured email service (SMTP or Resend) and ignore these notification switches.
 
 ## Migrating old links
 
@@ -91,13 +92,13 @@ Administrative features now live on separate Channels, Models, Users, Subscripti
 
 The channel list now has an optional drag-ordering mode in both table and card views. A channel can be placed at the same priority, before a tier, or after it, with a live preview of the priorities to be written. Drag mode is off by default and includes a pausable, replayable first-use guide. Concurrent edits are detected instead of overwritten, and a successful move can be undone.
 
-Asynchronous image, video, and similar platforms now run through sandboxed JavaScript task plugins. Super administrators can review factory plugins, install from the marketplace, or upload custom plugins on **Task Plugins**. A custom version with the same key overrides the factory version; disabling or deleting the override restores the factory version. Disabling the master switch stops both factory and custom plugins and affects in-flight work, so review the listed channel and in-flight task counts first.
+Asynchronous image, video, and similar platforms now run through sandboxed JavaScript task plugins. Super administrators can review factory plugins, install from the marketplace, or upload custom plugins on **Plugins**. A custom version with the same key overrides the factory version; disabling or deleting the override restores the factory version. Disabling the master switch stops plugin tasks and channels; unfinished tasks end when they time out. Request processing keeps running. Review affected channels and in-flight tasks first.
 
 A directly served factory plugin updates only with a system release, so its marketplace card shows **Updates with the system** instead of an install action. Existing custom overrides and third-party plugins can still be installed or upgraded. When an override differs from the current built-in version, the table explains which built-in version will be restored if the custom copy is deleted.
 
-Task-plugin models can use aliases from channel `model_mapping`, including case variants of the same declared name. If a requested model is claimed by a plugin but the current group has no enabled channel for it, the 503 response identifies the owning plugin; enable the correct channel or intentionally disable/override that factory plugin.
+Task-plugin models can use aliases from channel `model_mapping`, including case variants of the same declared name. If a requested model is claimed by a plugin but the current group has no enabled channel for it, routing returns a model-unavailable error; enable the correct channel or intentionally disable/override that factory plugin.
 
-Task polling distinguishes terminal 404/410 responses from authentication failures, 429/5xx responses, transport errors, and unrecognized bodies. The latter categories increment a consecutive-failure counter that resets after a valid non-terminal 2xx response. At `TASK_POLL_MAX_FAILURES` (default 20), the task fails and enters the existing settlement/refund path; `TASK_TIMEOUT_MINUTES` (default 1440) remains the outer timeout.
+Task polling distinguishes terminal 404/410 responses from authentication failures, 429/5xx responses, transport errors, and unrecognized bodies. The latter categories increment a consecutive-failure counter that resets after a valid non-terminal 2xx response. At `TASK_POLL_MAX_FAILURES` (default 20), the task fails and enters the existing settlement/refund path; `TASK_TIMEOUT_MINUTES` (default 4320, or 72 hours) remains the outer timeout.
 
 The relay HTTP client waits up to 1,800 seconds for upstream response headers by default; streaming after headers arrive is unaffected. Administrators can tune `RELAY_RESPONSE_HEADER_TIMEOUT`, or set it to `0` for no limit. Non-streaming providers may not send headers until generation finishes, so avoid an unrealistically short value.
 
@@ -130,3 +131,15 @@ When editing a redemption code, the drawer loads the latest server record and pr
 Profile does not reveal an existing personal access token, and regeneration requires confirmation. The new token is shown once and cleared from the page when the dialog closes, while the previous token becomes invalid immediately. Store the new value securely before closing, then update every client that used the old token. This protected operation is also subject to the critical endpoint rate limit, so avoid repeated regeneration.
 
 The former dashboard token is now a named access token with editable permissions. Super-administrator user-management operations also require step-up verification; ordinary administrators cannot create non-standard roles and do not see system settings reserved for the root role.
+
+## Changes in this upstream update
+
+**Plugins** now distinguishes task, provider, and request plugins. Provider plugins can declare relay and management routes; individual channels can toggle routes that the plugin makes configurable. The marketplace can check and batch-update installed plugins. Review changes, permissions, and affected channels first; updates do not override route conflicts.
+
+**Request processing** configures plugin instances, matching scope, and parameters, with dry runs to inspect transformations. Each plugin matches its own scope. Usage-log details include request-processing records. A dry run does not prove that a real upstream call succeeds.
+
+Price synchronization previews differences before saving, supports site-exchange-rate adjustments, and displays expression prices by tier. The model catalog adds recommended and usage-based ordering; private groups stay hidden from anonymous users. Overview and dashboard charts also show cached-token usage.
+
+Email settings support SMTP or Resend; Resend requires a verified sender domain and API key. Epay supports RSA signatures and validates the partner ID on callbacks. Confirm the payment provider's supported signature mode before switching.
+
+Once a Claude stream starts delivering content, an upstream failure ends that stream instead of retrying another channel into the same response. The client receives a stream error and delivered content is billed. API keys belonging to deleted users return 401. Custom footer HTML is sanitized before rendering.

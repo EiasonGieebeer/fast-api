@@ -57,3 +57,9 @@ If you notice unexpected usage, disable or delete the affected key immediately a
 The final charge in [Usage Logs](https://www.fastapi.cool/usage-logs/common) is authoritative. Logs include model, request time, input and output usage, selected group, reasoning effort, stream status, latency, quota consumption, and errors. Dynamic-pricing details highlight the conditional multipliers that actually matched; a tool icon next to the amount marks a tool-call surcharge. Protocol conversion carries native upstream billing-usage snapshots and merges streaming usage monotonically so settlement uses authoritative upstream data when available. Responses API cached input is normalized from compatible fields such as `input_tokens_details.cached_tokens` and settled separately at the cache ratio, preventing the same cached tokens from also being charged as ordinary input. For image, video, and other asynchronous jobs, also review [Task Logs](https://www.fastapi.cool/usage-logs/task); plugin task details list the actual billing facts and available artifacts, and a failed-task refund also reverses the recorded user and channel usage.
 
 Usage-log previews retain the billing tier recorded when the request ran instead of reinterpreting history through later pricing changes. Task-settlement logs are explicitly marked as task billing so dynamic-expression usage and tiers render correctly.
+
+## Cache categories and price changes
+
+Supported upstream usage can distinguish standard cache writes, Claude one-hour writes, and OpenAI twelve-hour writes. The saved billing expression determines separate charges. Existing administrator price overrides remain in place; a system update does not refresh supplier prices automatically.
+
+Subscription settlement caps recorded plan usage at the plan limit instead of rejecting settlement after a completed request exceeds its reservation. Admission checks and the selected billing preference still apply.

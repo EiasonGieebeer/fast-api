@@ -1,8 +1,8 @@
 # 快速开始
 
-## 1. 注册并登录
+## 1. 登录
 
-打开 [Fast API](https://www.fastapi.cool)，点击「开始使用」或右上角「登录」。新用户需要填写用户名、密码和邮箱，并完成邮箱验证码验证。
+打开 [Fast API](https://www.fastapi.cool)，点击「开始使用」或右上角「登录」。当前站点已关闭公开注册，请使用已有账号登录；需要新账号时联系管理员。
 
 登录后默认进入 [概览](https://www.fastapi.cool/dashboard/overview)，可从左侧导航继续后续操作。
 

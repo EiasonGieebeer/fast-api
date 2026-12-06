@@ -1,8 +1,8 @@
 # Quick Start
 
-## 1. Register and sign in
+## 1. Sign in
 
-Open [Fast API](https://www.fastapi.cool), click **Get Started** or **Sign In**, and create an account with a username, password, email address, and email verification code.
+Open [Fast API](https://www.fastapi.cool), click **Get Started** or **Sign In**, and sign in with an existing account. Public registration is currently closed; contact the administrator if you need an account.
 
 After signing in, the site opens [Overview](https://www.fastapi.cool/dashboard/overview). Continue through the sidebar.
 

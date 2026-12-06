@@ -10,12 +10,30 @@
   },
   "globals": {
     "console": "readonly",
-    "utils": "readonly"
+    "utils": "readonly",
+    "TextEncoder": "readonly"
   },
   "rules": {
-    "eqeqeq": ["error", "always", { "null": "ignore" }],
-    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^e$" }],
-    "no-underscore-dangle": ["warn", { "allow": ["__fileRef"] }],
+    "eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^e$"
+      }
+    ],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__fileRef"]
+      }
+    ],
     "no-undef": "error",
     "no-var": "error"
   }

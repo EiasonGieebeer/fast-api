@@ -21,7 +21,7 @@ export function sendToFluent(apiKey: string, serverAddress?: string): boolean {
     return false
   }
 
-  const container = document.getElementById('fluent-fast-api-container')
+  const container = document.querySelector('#fluent-fast-api-container')
   if (!container) {
     return false
   }

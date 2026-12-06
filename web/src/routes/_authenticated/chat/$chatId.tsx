@@ -27,6 +27,7 @@ import { useActiveChatKey } from '@/features/chat/hooks/use-active-chat-key'
 import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
 import {
   chatLinkRequiresApiKey,
+  chatFrameSandbox,
   resolveChatUrl,
 } from '@/features/chat/lib/chat-links'
 
@@ -156,6 +157,7 @@ function ChatRouteComponent() {
   return (
     <iframe
       src={iframeSrc}
+      sandbox={chatFrameSandbox(iframeSrc, window.location.origin)}
       key={iframeSrc}
       className='h-full w-full border-0'
       allow='camera; microphone'

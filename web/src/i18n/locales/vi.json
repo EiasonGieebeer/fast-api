@@ -7905,6 +7905,7 @@
     "e.g. 2025-06-15": "vd: 2025-06-15",
     "e.g. 7B, 405B, 1.7T": "vd: 7B, 405B, 1.7T",
     "Show Capabilities": "Hiển thị khả năng",
-    "Display the Capabilities / Supported modalities section on the model detail page.": "Hiển thị phần Khả năng / Phương thức trên trang chi tiết."
+    "Display the Capabilities / Supported modalities section on the model detail page.": "Hiển thị phần Khả năng / Phương thức trên trang chi tiết.",
+    "Failed to process file": "Không thể xử lý tệp"
   }
 }

@@ -7905,6 +7905,7 @@
     "e.g. 2025-06-15": "e.g. 2025-06-15",
     "e.g. 7B, 405B, 1.7T": "e.g. 7B, 405B, 1.7T",
     "Show Capabilities": "Show Capabilities",
-    "Display the Capabilities / Supported modalities section on the model detail page.": "Display the Capabilities / Supported modalities section on the model detail page."
+    "Display the Capabilities / Supported modalities section on the model detail page.": "Display the Capabilities / Supported modalities section on the model detail page.",
+    "Failed to process file": "Failed to process file"
   }
 }

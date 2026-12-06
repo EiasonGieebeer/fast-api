@@ -7847,6 +7847,7 @@
     "Single .js file, up to 1 MiB. Its source is shown below before upload.": "単一の .js ファイル、最大 1 MiB。アップロード前に下部でソースを確認できます。",
     "This model has different image request multipliers across channels. Use separate billing model names to convert them.": "このモデルはチャネルごとに画像リクエストの倍率が異なります。別々の課金モデル名を使用して変換してください。",
     "This will immediately invalidate your existing access token. Any applications or scripts using it will stop working.": "既存のアクセストークンは直ちに無効になります。使用中のアプリケーションやスクリプトは動作しなくなります。",
-    "Your system access token for API authentication. Keep it secure and don't share it with others.": "API認証用のシステムアクセストークンです。安全に保管し、他者と共有しないでください。"
+    "Your system access token for API authentication. Keep it secure and don't share it with others.": "API認証用のシステムアクセストークンです。安全に保管し、他者と共有しないでください。",
+    "Failed to process file": "ファイルの処理に失敗しました"
   }
 }

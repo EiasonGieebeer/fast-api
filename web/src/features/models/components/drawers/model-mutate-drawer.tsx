@@ -429,185 +429,189 @@ export function ModelMutateDrawer(props: {
                       />
                     </SideDrawerSection>
 
-            {/* Model Metadata */}
-            <SideDrawerSection>
-              <h3 className='text-sm font-semibold'>{t('Model Metadata')}</h3>
-              <p className='text-muted-foreground text-xs'>
-                {t(
-                  'Optional specs shown on the model details page. Leave empty to use automatic inference.'
-                )}
-              </p>
-
-              <FormField
-                control={form.control}
-                name='context_length'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Context Length')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder='128K' {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t('Maximum context window size (e.g. 128K, 1M)')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='max_output_tokens'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Max Output Tokens')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder='16K' {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t(
-                        'Maximum tokens the model can generate (e.g. 4K, 16K)'
-                      )}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='parameter_count'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Parameter Count')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder='405B' {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t('e.g. 7B, 405B, 1.7T')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className='grid grid-cols-2 gap-4'>
-                <FormField
-                  control={form.control}
-                  name='knowledge_cutoff'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('Knowledge Cutoff')}</FormLabel>
-                      <FormControl>
-                        <Input placeholder='2025-04' {...field} />
-                      </FormControl>
-                      <FormDescription className='text-xs'>
-                        {t('e.g. 2025-04')}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name='release_date'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('Release Date')}</FormLabel>
-                      <FormControl>
-                        <Input placeholder='2025-06-15' {...field} />
-                      </FormControl>
-                      <FormDescription className='text-xs'>
-                        {t('e.g. 2025-06-15')}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name='input_modalities'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Input Modalities')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder='["text","image"]' {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t('JSON array: text, image, audio, video, file')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='output_modalities'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Output Modalities')}</FormLabel>
-                    <FormControl>
-                      <Input placeholder='["text"]' {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      {t('JSON array: text, image, audio, video')}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='capabilities'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Capabilities')}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='["function_calling","streaming","vision"]'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t(
-                        'JSON array: function_calling, streaming, vision, reasoning, tools, json_mode, structured_output, web_search, code_interpreter, caching, embeddings, system_prompt'
-                      )}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='show_signals'
-                render={({ field }) => (
-                  <FormItem className={sideDrawerSwitchItemClassName()}>
-                    <div className='flex flex-col gap-0.5'>
-                      <FormLabel className='text-base'>
-                        {t('Show Capabilities')}
-                      </FormLabel>
-                      <FormDescription>
+                    {/* Model Metadata */}
+                    <SideDrawerSection>
+                      <h3 className='text-sm font-semibold'>
+                        {t('Model Metadata')}
+                      </h3>
+                      <p className='text-muted-foreground text-xs'>
                         {t(
-                          'Display the Capabilities / Supported modalities section on the model detail page.'
+                          'Optional specs shown on the model details page. Leave empty to use automatic inference.'
                         )}
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            </SideDrawerSection>
+                      </p>
 
+                      <FormField
+                        control={form.control}
+                        name='context_length'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Context Length')}</FormLabel>
+                            <FormControl>
+                              <Input placeholder='128K' {...field} />
+                            </FormControl>
+                            <FormDescription>
+                              {t('Maximum context window size (e.g. 128K, 1M)')}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name='max_output_tokens'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Max Output Tokens')}</FormLabel>
+                            <FormControl>
+                              <Input placeholder='16K' {...field} />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Maximum tokens the model can generate (e.g. 4K, 16K)'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name='parameter_count'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Parameter Count')}</FormLabel>
+                            <FormControl>
+                              <Input placeholder='405B' {...field} />
+                            </FormControl>
+                            <FormDescription>
+                              {t('e.g. 7B, 405B, 1.7T')}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className='grid grid-cols-2 gap-4'>
+                        <FormField
+                          control={form.control}
+                          name='knowledge_cutoff'
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('Knowledge Cutoff')}</FormLabel>
+                              <FormControl>
+                                <Input placeholder='2025-04' {...field} />
+                              </FormControl>
+                              <FormDescription className='text-xs'>
+                                {t('e.g. 2025-04')}
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name='release_date'
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{t('Release Date')}</FormLabel>
+                              <FormControl>
+                                <Input placeholder='2025-06-15' {...field} />
+                              </FormControl>
+                              <FormDescription className='text-xs'>
+                                {t('e.g. 2025-06-15')}
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name='input_modalities'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Input Modalities')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder='["text","image"]'
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t('JSON array: text, image, audio, video, file')}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name='output_modalities'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Output Modalities')}</FormLabel>
+                            <FormControl>
+                              <Input placeholder='["text"]' {...field} />
+                            </FormControl>
+                            <FormDescription>
+                              {t('JSON array: text, image, audio, video')}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name='capabilities'
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t('Capabilities')}</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder='["function_calling","streaming","vision"]'
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                'JSON array: function_calling, streaming, vision, reasoning, tools, json_mode, structured_output, web_search, code_interpreter, caching, embeddings, system_prompt'
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name='show_signals'
+                        render={({ field }) => (
+                          <FormItem className={sideDrawerSwitchItemClassName()}>
+                            <div className='flex flex-col gap-0.5'>
+                              <FormLabel className='text-base'>
+                                {t('Show Capabilities')}
+                              </FormLabel>
+                              <FormDescription>
+                                {t(
+                                  'Display the Capabilities / Supported modalities section on the model detail page.'
+                                )}
+                              </FormDescription>
+                            </div>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                    </SideDrawerSection>
 
                     {/* Matching Configuration */}
                     <SideDrawerSection>

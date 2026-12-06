@@ -7845,6 +7845,7 @@
     "Single .js file, up to 1 MiB. Its source is shown below before upload.": "單一 .js 檔案，最大 1 MiB。上傳前會在下方顯示其原始碼。",
     "This model has different image request multipliers across channels. Use separate billing model names to convert them.": "此模型在不同通道上的圖片請求倍率不同，請使用獨立的計費模型名稱分別轉換。",
     "This will immediately invalidate your existing access token. Any applications or scripts using it will stop working.": "這會立即使現有存取令牌失效。任何正在使用它的應用程式或指令碼都將停止運作。",
-    "Your system access token for API authentication. Keep it secure and don't share it with others.": "您的系統存取令牌，用於 API 認證。請妥善保管，不要與他人分享。"
+    "Your system access token for API authentication. Keep it secure and don't share it with others.": "您的系統存取令牌，用於 API 認證。請妥善保管，不要與他人分享。",
+    "Failed to process file": "檔案處理失敗"
   }
 }

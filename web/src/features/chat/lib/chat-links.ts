@@ -218,3 +218,26 @@ export function getFirstActiveKey(
   if (!Array.isArray(keys)) return undefined
   return keys.find((item) => item.status === API_KEY_STATUS.ENABLED)
 }
+
+export function chatFrameSandbox(src: string, parentOrigin: string): string {
+  const permissions = [
+    'allow-scripts',
+    'allow-forms',
+    'allow-popups',
+    'allow-downloads',
+    'allow-modals',
+    'allow-presentation',
+  ]
+  try {
+    const target = new URL(src, parentOrigin)
+    if (
+      (target.protocol === 'https:' || target.protocol === 'http:') &&
+      target.origin !== new URL(parentOrigin).origin
+    ) {
+      permissions.push('allow-same-origin')
+    }
+  } catch {
+    // Invalid and opaque URLs keep the restricted sandbox.
+  }
+  return permissions.join(' ')
+}

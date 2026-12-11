@@ -79,6 +79,8 @@ const authClient = axios.create({
 const refreshRaceDelays = [80, 200, 500] as const
 let refreshPromise: Promise<RefreshOutcome> | null = null
 let authEpoch = 0
+let refreshRetryAt = 0
+let refreshFailure: unknown
 
 class AuthRefreshSupersededError extends Error {
   constructor() {
@@ -152,6 +154,8 @@ export function applyAuthBundle(
   synchronizeTabs = true
 ): void {
   const previousSID = useAuthStore.getState().auth.session?.sid
+  refreshRetryAt = 0
+  refreshFailure = undefined
   authEpoch += 1
   useAuthStore.getState().auth.setBundle(bundle)
   if (synchronizeTabs && previousSID !== bundle.session.sid) {
@@ -189,6 +193,8 @@ export function clearAuthentication(
   bootstrapState: AuthBootstrapState = 'complete'
 ): void {
   const sid = useAuthStore.getState().auth.session?.sid
+  refreshRetryAt = 0
+  refreshFailure = undefined
   authEpoch += 1
   useAuthStore.getState().auth.reset(bootstrapState)
   if (synchronizeTabs && sid) {
@@ -333,11 +339,35 @@ async function performRefreshWithBrowserLock(
 }
 
 export function refreshAuthentication(): Promise<RefreshOutcome> {
+  if (Date.now() < refreshRetryAt) {
+    return Promise.resolve({ kind: 'transient_error', error: refreshFailure })
+  }
   if (!refreshPromise) {
     const refreshEpoch = authEpoch
-    refreshPromise = performRefreshWithBrowserLock(refreshEpoch).finally(() => {
-      refreshPromise = null
-    })
+    refreshPromise = performRefreshWithBrowserLock(refreshEpoch)
+      .then((outcome) => {
+        if (outcome.kind === 'transient_error' && authEpoch === refreshEpoch) {
+          refreshFailure = outcome.error
+          refreshRetryAt = Math.max(refreshRetryAt, Date.now() + 5000)
+          if (
+            axios.isAxiosError(outcome.error) &&
+            outcome.error.response?.status === 429
+          ) {
+            const retryAfter = outcome.error.response.headers['retry-after']
+            const seconds = Number(retryAfter)
+            const retryAt = Number.isFinite(seconds)
+              ? Date.now() + Math.max(0, seconds) * 1000
+              : Date.parse(String(retryAfter))
+            refreshRetryAt = Number.isFinite(retryAt)
+              ? Math.max(Date.now() + 5000, retryAt)
+              : Date.now() + 30_000
+          }
+        }
+        return outcome
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
   }
   return refreshPromise
 }

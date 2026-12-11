@@ -442,3 +442,57 @@ it('rejects an unsuccessful setting update so callers cannot proceed as if it sa
   unmount()
   client.clear()
 })
+
+it('reuses a rotated token for a late 401 without refreshing again', async () => {
+  const bundle: AuthBundle = {
+    access_token: 'old-access',
+    token_type: 'Bearer',
+    access_expires_at: Math.floor(Date.now() / 1000) + 600,
+    user: { id: 1, username: 'test-user', role: 1 },
+    session: {
+      sid: 'same-session',
+      current: true,
+      login_method: 'password',
+      ip: '',
+      user_agent: '',
+      created_at: 1,
+      last_active_at: 1,
+      expires_at: 2_000_000_000,
+    },
+  }
+  useAuthStore.getState().auth.setBundle(bundle)
+  const send = vi.spyOn(XMLHttpRequest.prototype, 'send')
+  let requests = 0
+  api.defaults.adapter = async (config) => {
+    requests++
+    if (requests === 1) {
+      useAuthStore
+        .getState()
+        .auth.setBundle({ ...bundle, access_token: 'rotated-access' })
+      throw new AxiosError(
+        'Unauthorized',
+        'ERR_BAD_REQUEST',
+        config,
+        undefined,
+        {
+          status: 401,
+          statusText: 'Unauthorized',
+          data: {},
+          headers: {},
+          config,
+        }
+      )
+    }
+    expect(config.headers.get('Authorization')).toBe('Bearer rotated-access')
+    return {
+      status: 200,
+      statusText: 'OK',
+      data: { success: true },
+      headers: {},
+      config,
+    }
+  }
+  expect((await api.get('/api/user/self')).status).toBe(200)
+  expect(requests).toBe(2)
+  expect(send).not.toHaveBeenCalled()
+})

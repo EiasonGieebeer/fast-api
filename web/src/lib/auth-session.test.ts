@@ -17,11 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient } from '@tanstack/react-query'
-import { afterEach, describe, expect, test } from 'vitest'
+import axios from 'axios'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { useAuthStore, type AuthBundle } from '../stores/auth-store'
 import {
   applyAuthRotation,
+  applyAuthBundle,
+  clearAuthentication,
+  refreshAuthentication,
   bootstrapAuthentication,
   clearAuthenticatedClientState,
   createRefreshRunner,
@@ -51,10 +55,37 @@ const bundle: AuthBundle = {
 }
 
 afterEach(() => {
-  useAuthStore.getState().auth.reset('idle')
+  clearAuthentication(false, 'idle')
+  vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 describe('authentication session coordination', () => {
+  test('refresh respects Retry-After and a new login clears the cooldown', async () => {
+    vi.useFakeTimers()
+    const post = vi.spyOn(axios.Axios.prototype, 'request')
+    post.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 429, headers: { 'retry-after': '60' } },
+    })
+    expect((await refreshAuthentication()).kind).toBe('transient_error')
+    expect((await refreshAuthentication()).kind).toBe('transient_error')
+    expect(post).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(59_000)
+    expect((await refreshAuthentication()).kind).toBe('transient_error')
+    expect(post).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(1000)
+    await refreshAuthentication()
+    expect(post).toHaveBeenCalledTimes(2)
+    applyAuthBundle(bundle, false)
+    post.mockResolvedValue({
+      status: 200,
+      data: { success: true, data: bundle },
+    })
+    expect((await refreshAuthentication()).kind).toBe('authenticated')
+    expect(post).toHaveBeenCalledTimes(3)
+  })
+
   test('bootstrap distinguishes a completed anonymous check from an active session', async () => {
     useAuthStore.getState().auth.reset('complete')
     expect(await bootstrapAuthentication()).toEqual({ kind: 'anonymous' })

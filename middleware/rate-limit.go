@@ -210,6 +210,15 @@ func CriticalRateLimit() func(c *gin.Context) {
 	return defNext
 }
 
+// Session refresh has the same critical-request budget, isolated from login.
+// Invalid refresh attempts remain limited without consuming login attempts.
+func SessionRefreshRateLimit() func(c *gin.Context) {
+	if common.CriticalRateLimitEnable {
+		return rateLimitFactory(common.CriticalRateLimitNum, common.CriticalRateLimitDuration, "AUTH_REFRESH")
+	}
+	return defNext
+}
+
 func UserCriticalRateLimit(scope string) func(c *gin.Context) {
 	if !common.CriticalRateLimitEnable {
 		return defNext

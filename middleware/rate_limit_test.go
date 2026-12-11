@@ -3,6 +3,7 @@ package middleware
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -355,4 +356,38 @@ func TestGlobalWebRateLimitCountsFrontendFilesInStaticBucket(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "1", webCount)
 	})
+}
+
+func TestSessionRefreshLimitDoesNotConsumeLoginBudget(t *testing.T) {
+	for _, useRedis := range []bool{false, true} {
+		t.Run(fmt.Sprint("redis=", useRedis), func(t *testing.T) {
+			oldEnabled, oldNum, oldDuration := common.CriticalRateLimitEnable, common.CriticalRateLimitNum, common.CriticalRateLimitDuration
+			oldRedis := common.RedisEnabled
+			t.Cleanup(func() {
+				common.CriticalRateLimitEnable, common.CriticalRateLimitNum, common.CriticalRateLimitDuration = oldEnabled, oldNum, oldDuration
+				common.RedisEnabled = oldRedis
+			})
+			common.CriticalRateLimitEnable, common.CriticalRateLimitNum, common.CriticalRateLimitDuration = true, 2, 1200
+			common.RedisEnabled = false
+			if useRedis {
+				useRateLimitMiniRedis(t)
+			}
+			router := gin.New()
+			require.NoError(t, router.SetTrustedProxies(nil))
+			ok := func(c *gin.Context) { c.Status(http.StatusNoContent) }
+			router.GET("/refresh", SessionRefreshRateLimit(), ok)
+			router.GET("/login", CriticalRateLimit(), ok)
+			ip := "192.0.2.218:1234"
+			for range 2 {
+				assert.Equal(t, http.StatusNoContent, performRateLimitRequest(router, "/refresh", ip).Code)
+			}
+			refresh := performRateLimitRequest(router, "/refresh", ip)
+			assert.Equal(t, http.StatusTooManyRequests, refresh.Code)
+			assert.Equal(t, "1200", refresh.Header().Get("Retry-After"))
+			for range 2 {
+				assert.Equal(t, http.StatusNoContent, performRateLimitRequest(router, "/login", ip).Code)
+			}
+			assert.Equal(t, http.StatusTooManyRequests, performRateLimitRequest(router, "/login", ip).Code)
+		})
+	}
 }

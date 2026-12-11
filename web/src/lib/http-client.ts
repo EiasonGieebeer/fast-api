@@ -39,6 +39,7 @@ declare module 'axios' {
     disableDuplicate?: boolean
     skipAuthRefresh?: boolean
     authRetry?: boolean
+    authSessionSID?: string
     acceptAuthRotation?: boolean
     singleUseAuthorization?: boolean
   }
@@ -99,6 +100,22 @@ api.interceptors.response.use(
     if (status === 401) {
       if (config && !config.skipAuthRefresh && !config.authRetry) {
         config.authRetry = true
+        const auth = useAuthStore.getState().auth
+        const sentAuthorization = axios.AxiosHeaders.from(config.headers).get(
+          'Authorization'
+        )
+        if (
+          config.authSessionSID &&
+          config.authSessionSID === auth.session?.sid &&
+          auth.accessToken &&
+          auth.accessExpiresAt &&
+          auth.accessExpiresAt > Math.floor(Date.now() / 1000) &&
+          sentAuthorization !== `Bearer ${auth.accessToken}`
+        ) {
+          config.headers = axios.AxiosHeaders.from(config.headers)
+          config.headers.set('Authorization', `Bearer ${auth.accessToken}`)
+          return api.request(config)
+        }
         const outcome = await refreshAuthentication()
         if (outcome.kind === 'authenticated') {
           const token = useAuthStore.getState().auth.accessToken
@@ -145,6 +162,9 @@ api.interceptors.response.use(
 )
 
 api.interceptors.request.use(async (config) => {
+  if (!config.authRetry) {
+    config.authSessionSID = useAuthStore.getState().auth.session?.sid
+  }
   if (config.singleUseAuthorization || config.headers.has('X-Security-Proof')) {
     // Refresh before spending a proof/flow, never by replaying its request.
     config.skipAuthRefresh = true
